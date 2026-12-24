@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>裝修履歷 測試版</title><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src https://script.google.com https://script.googleusercontent.com data:; object-src blob:; frame-src blob:; form-action 'none'; base-uri 'none'">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1a1a19);--ink:light-dark(#111,#f2f2ee);--sub:light-dark(#595955,#b4b4ac);--plane:light-dark(#f1f1ee,#262624);--line:light-dark(#d2d2cd,#43433f);--sel:#ffe600;--warn:light-dark(#9a3b00,#ffb37a);--ok:light-dark(#1c6b3a,#8fd6a8)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif}
+h1{font-size:18px;margin:0}h2{font-size:21px;line-height:1.3;margin:0 0 4px}h3{font-size:15px;margin:22px 0 6px}
+p{margin:0 0 10px}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:4px;min-height:44px;padding:8px 12px}
+input,select,textarea{width:100%}textarea{min-height:68px;resize:vertical}input[type=file]{padding:8px}
+button{cursor:pointer}button:hover{border-color:var(--ink)}button:disabled{opacity:.5;cursor:wait}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.link{border:0;background:none;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:1px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:2px solid var(--ink)}
+.top{display:flex;align-items:center;gap:12px;padding:8px 16px;flex-wrap:wrap}.top select{width:auto;max-width:180px}.top .gap{flex:1}
+nav{display:flex;overflow-x:auto;padding:0 8px;scrollbar-width:none}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;white-space:nowrap;background:none}
+nav button[aria-current=page]{border-color:var(--ink);font-weight:700}
+main{display:grid;grid-template-columns:minmax(0,1fr) 420px;max-width:1500px;margin:0 auto}
+#list{padding:16px;min-height:60vh}
+#side{border-left:1px solid var(--line);padding:16px;position:sticky;top:106px;height:calc(100vh - 106px);overflow:auto}
+.find{display:grid;grid-template-columns:minmax(0,1fr) 170px 150px;gap:8px;margin-bottom:10px}
+.sub{color:var(--sub);font-size:14px}
+.grp{font-size:15px;font-weight:700;margin:20px 0 4px;padding-bottom:4px;border-bottom:1px solid var(--ink);display:flex;justify-content:space-between}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2px 14px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 6px;background:none}
+.row:hover{background:var(--plane)}.row[aria-current=true]{background:var(--sel);color:#111}.row[aria-current=true] *{color:#111;border-color:#111}
+.why{grid-column:1/-1}.row b{font-weight:700}.row .code{font-weight:700;overflow-wrap:anywhere}
+.chip{display:inline-block;font-size:13px;line-height:1.45;padding:1px 7px;border-radius:3px;border:1px solid var(--line);white-space:nowrap}
+.chip.warn{border:1px dashed var(--warn);color:var(--warn)}.chip.ok{border-color:var(--ok);color:var(--ok)}
+.big{font-size:24px;line-height:1.3;font-weight:700;overflow-wrap:anywhere;margin:10px 0 2px}
+dl{margin:14px 0;border-top:1px solid var(--ink)}dl>div{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}dt{color:var(--sub);font-size:14px;padding-top:1px}dd{margin:0;overflow-wrap:anywhere}
+summary{cursor:pointer;padding:12px 0;font-weight:500}dd.none{color:var(--warn)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.todo{border-left:4px solid var(--warn);padding:2px 0 2px 12px;margin:12px 0}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.pics figure{margin:0}.pics img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--plane);display:block;cursor:zoom-in}.pics figcaption{font-size:13px;overflow-wrap:anywhere}
+.plans{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.plans [aria-pressed=true]{background:#111;color:#fff;border-color:#111}
+.stage{overflow:auto;border:1px solid var(--line);background:#fff;max-height:calc(100vh - 210px);touch-action:pan-x pan-y}
+.sheet{position:relative;min-width:100%}.sheet img{display:block;width:100%;user-select:none}
+.sheet.place{cursor:crosshair}
+.pin{position:absolute;transform:translate(-50%,-50%);min-height:0;min-width:30px;height:30px;padding:0 6px;border-radius:15px;border:2px solid #111;background:#fff;color:#111;font-size:14px;font-weight:700;line-height:1}
+.pin[aria-pressed=true]{background:var(--sel)}.pin.has{background:#111;color:#fff}.pin.has[aria-pressed=true]{background:var(--sel);color:#111}
+.sheet.place .pin{pointer-events:none;opacity:.6}
+dialog{border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;width:min(620px,calc(100vw - 24px));max-height:92vh;overflow:auto;padding:20px}dialog::backdrop{background:#000a}
+#view{width:auto;max-width:96vw;padding:8px}#view img{max-width:92vw;max-height:82vh;display:block;margin:auto}
+label{display:block;margin:12px 0;font-weight:500}label small{font-weight:400;color:var(--sub)}label input,label select,label textarea{margin-top:4px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.err{color:var(--warn);font-weight:700;min-height:1.6em;margin:6px 0}
+.gate{max-width:400px;margin:8vh auto;padding:20px}
+.log{list-style:none;padding:0;margin:0}.log li{border-bottom:1px solid var(--line);padding:8px 0;overflow-wrap:anywhere}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:4px;max-width:90vw;z-index:9}#toast:empty{display:none}
+#busy{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--sel);z-index:10;animation:b 1s infinite alternate}@keyframes b{from{opacity:.3}}
+[hidden]{display:none!important}
+#backBtn{display:none}
+@media(max-width:960px){
+ main{display:block}#side{display:none;border:0}
+ body.detail #list{display:none}body.detail #side{display:block;position:static;height:auto;min-height:70vh}body.detail #backBtn{display:inline-block;margin-bottom:12px}
+}
+@media(max-width:600px){.find{grid-template-columns:1fr 1fr}.find input{grid-column:1/-1}.row{grid-template-columns:1fr}.top{padding:8px 12px}#list,#side{padding:12px}.top .who{display:none}}
+@media(prefers-reduced-motion:reduce){#busy{animation:none}}
+</style></head><body>
+<div id="busy" role="status" aria-label="讀取中"></div>
+<div id="gate" class="gate" hidden></div>
+<div id="app" hidden>
+<header><div class="top"><h1>裝修履歷 <span class="chip">測試版</span></h1><select id="siteSel" aria-label="據點"></select><span class="gap"></span><span class="sub who" id="who"></span><button data-a="logout">登出</button></div>
+<nav id="nav" aria-label="主選單"></nav></header>
+<main><section id="list" aria-label="清單"></section><aside id="side" aria-label="詳細資料"></aside></main>
+</div>
+<dialog id="dlg"><form id="form" novalidate></form></dialog>
+<dialog id="view"><div id="viewIn"></div><div class="acts"><button data-a="closeView">關閉</button></div></dialog>
+<div id="toast" role="status"></div>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const S={me:null,cats:[],basis:[],sites:[],d:null,tab:'find',q:'',fs:'',fc:'',pos:'',space:'',mat:'',zoom:innerWidth<600?250:100,plan:'展間',place:'',admin:null};
+const imgs=new Map();let token='';
+// 只保留有期限的通行證，不保存密碼；關閉分頁就清除
+const keep={get(){try{return sessionStorage.getItem('ssRenovToken')||''}catch(e){return''}},set(v){try{v?sessionStorage.setItem('ssRenovToken',v):sessionStorage.removeItem('ssRenovToken')}catch(e){}}};
+let busy=0;const spin=n=>{busy+=n;$('#busy').hidden=busy<1};
+// 在 Google 網址內用內建連線；放在獨立網址時改用一般連線，不帶 Google 帳號，所以登入哪個帳號都能開
+const EXEC='https://script.google.com/macros/s/AKfycbzssa3_5ny6q9Ayh0GYSE9l2Q6htPlFUdnVtp8ApoBC8nknZvYBjoq7xyJUc2KmJ87l/exec';
+const call=(fn,args)=>window.google&&google.script&&google.script.run
+  ?new Promise((ok,no)=>google.script.run.withSuccessHandler(ok).withFailureHandler(no).api(fn,token,args))
+  :fetch(EXEC,{method:'POST',credentials:'omit',redirect:'follow',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn,token,args})}).then(r=>r.json());
+function api(fn,args){
+  spin(1);
+  return call(fn,args||{}).catch(()=>{throw new Error('連線中斷，請確認網路後再試一次')})
+    .then(r=>{if(r&&r.ok)return r.data;const e=new Error(r?r.error:'系統沒有回應');e.code=r&&r.code;if(e.code==='AUTH'){setToken('');$('#dlg').close();gate('login',e.message)}throw e})
+    .finally(()=>spin(-1));
+}
+const setToken=t=>{token=t;keep.set(t)};
+let tt;const toast=m=>{$('#toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('#toast').textContent='',3500)};
+const opt=(list,v,blank)=>(blank!=null?`<option value="">${esc(blank)}</option>`:'')+list.map(o=>{const[a,b]=Array.isArray(o)?o:[o,o];return`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`}).join('');
+
+// ── 登入 ──
+function gate(mode,msg){
+  $('#app').hidden=true;$('#gate').hidden=false;
+  const L=mode==='login';
+  $('#gate').innerHTML=`<h2>裝修履歷 <span class="chip">測試版</span></h2><p class="sub">${L?'請用員編登入':'用啟用碼設定自己的密碼'}</p>
+  <form id="gf"><label>員編<input name="id" autocomplete="username" autocapitalize="characters" required></label>
+  ${L?`<label>密碼<input name="pw" type="password" autocomplete="current-password" required></label>`
+  :`<label>姓名<input name="name" autocomplete="name" required></label><label>啟用碼<input name="code" placeholder="例如 ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" required></label><label>新密碼 <small>至少 8 個字，不能包含員編</small><input name="pw" type="password" autocomplete="new-password" required></label><label>再輸入一次<input name="pw2" type="password" autocomplete="new-password" required></label>`}
+  <p class="err" role="alert">${esc(msg||'')}</p><button class="main">${L?'登入':'設定密碼並登入'}</button></form>
+  <p style="margin-top:20px"><button class="link" data-a="${L?'toActivate':'toLogin'}">${L?'第一次使用，或忘記密碼':'已有密碼，回到登入'}</button></p>`;
+  $('#gf').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),er=$('#gf .err'),b=$('#gf button');
+    if(!L&&f.pw!==f.pw2){er.textContent='兩次輸入的密碼不同';return}
+    delete f.pw2;b.disabled=true;er.textContent='';
+    try{const r=await api(L?'login':'activate',f);setToken(r.token);await start()}catch(x){er.textContent=x.message}finally{b.disabled=false}};
+}
+async function start(){
+  const r=await api('start');Object.assign(S,{me:r.me,cats:r.cats,basis:r.basis,sites:r.sites});
+  $('#who').textContent=`${r.me.name} ${r.me.id}`;
+  $('#siteSel').innerHTML=opt(r.sites.map(s=>[s.id,s.name]));
+  $('#gate').hidden=true;$('#gate').innerHTML='';$('#app').hidden=false;
+  await loadSite(r.sites[0].id);
+}
+async function loadSite(id){S.d=await api('site',{id});S.pos=S.space=S.mat=S.fs='';S.plan=MAIN;imgs.clear();draw()}
+
+// ── 資料 ──
+const live=l=>l.filter(x=>!x.off),sp=id=>S.d.spaces.find(x=>x.id===id)||{name:'',area:''},mt=id=>S.d.materials.find(x=>x.id===id);
+const mname=m=>[m.brand,m.name].filter(Boolean).join(' ');
+const mfull=m=>[m.brand,m.name,m.code].filter(Boolean).join(' ');
+const level=p=>p.actual?'實際施工':p.delivered?'已進貨或施作':p.design?'設計規格':'';
+const chip=l=>l==='實際施工'?'<span class="chip ok">實際施工已確認</span>':l?`<span class="chip">依據：${esc(l)}</span>`:'<span class="chip warn">待確認</span>';
+const norm=s=>String(s).toLowerCase().replace(/[\s\-－／/×x*.,，、。"″]/g,'');
+function hit(p){
+  if(S.fs&&p.space!==S.fs||S.fc&&p.cat!==S.fc)return false;
+  if(!S.q)return true;
+  const m=mt(p.mat)||{},h=norm([p.name,p.cat,sp(p.space).name,sp(p.space).area,p.ci,p.design,p.delivered,p.actual,p.lot,p.vendor,p.note,m.brand,m.name,m.code].join('|'));
+  return S.q.trim().split(/\s+/).every(w=>h.includes(norm(w)));
+}
+// 關鍵字只出現在規範或備註時，說明出處，避免誤認為現場用料
+const why=p=>{if(!S.q||S.tab!=='find')return'';const m=mt(p.mat)||{},w=S.q.trim().split(/\s+/).map(norm),shown=norm([p.name,p.cat,sp(p.space).name,m.brand,m.name,m.code,m.code?'':p.actual||p.delivered||p.design].join('|')),x=w.find(k=>!shown.includes(k));if(!x)return'';
+  const f=[['實際施工',p.actual],['已進貨或施作',p.delivered],['設計規格',p.design],['CI 規範',p.ci],['批號',p.lot],['廠商',p.vendor],['備註',p.note]].find(y=>norm(y[1]||'').includes(x));return f?`<span class="sub why">符合「${f[0]}」：${esc(f[1])}</span>`:''};
+const rowP=p=>{const m=mt(p.mat);return`<button class="row" data-a="pos" data-id="${p.id}" aria-current="${S.pos===p.id}"><span><b>${esc(p.name)}</b><br><span class="sub">${esc(sp(p.space).name)}・${esc(p.cat)}</span></span><span>${m?`<span class="code">${esc(m.code||m.name)}</span> <span class="sub">${esc(mname(m))}</span>`:`<span class="sub">${esc(p.actual||p.delivered||p.design||'沒有資料')}</span>`}<br>${chip(m?p.basis:level(p))} ${p.todo?'<span class="chip warn">有待確認</span>':''}</span>${why(p)}</button>`};
+
+// ── 畫面 ──
+const TABS=[['find','查材料'],['plan','平面圖'],['mats','材料庫'],['todo','待確認'],['admin','管理']];
+function draw(){
+  $('#nav').innerHTML=TABS.map(([k,n])=>`<button data-a="tab" data-id="${k}"${S.tab===k?' aria-current="page"':''}>${n}${k==='todo'?` ${live(S.d.positions).filter(p=>p.todo).length}`:''}</button>`).join('');
+  $('#list').innerHTML=VIEWS[S.tab]();side();
+  if(S.tab==='find')rows();if(S.tab==='plan')showPlan();
+}
+const VIEWS={
+  find:()=>`<div class="find"><input id="q" type="search" placeholder="搜尋色號、型號、品牌或位置" aria-label="搜尋" value="${esc(S.q)}"><select id="fs" aria-label="空間">${opt(live(S.d.spaces).map(s=>[s.id,s.name]),S.fs,'全部空間')}</select><select id="fc" aria-label="類別">${opt(S.cats,S.fc,'全部類別')}</select></div><div id="rows"></div>`,
+  plan:()=>{const f=planFile(),n=planNames(),tabs=`<div class="plans" role="group" aria-label="選擇平面圖">${n.map(x=>`<button data-a="plan" data-id="${esc(x)}" aria-pressed="${x===S.plan}">${esc(x)}</button>`).join('')}<button class="link" data-a="upload" data-kind="平面圖" data-fresh="1">新增一張圖</button></div>`;if(!f)return tabs+`<h2>還沒有「${esc(S.plan)}」的平面圖</h2><p>上傳平面圖圖片後，就能點選圖上的空間查看材料。原始檔會另外保存，不會被修改。</p><button class="main" data-a="upload" data-kind="平面圖">上傳平面圖</button>${unmarked()}`;
+    return tabs+`<div class="acts" style="margin-top:0"><button data-a="zoom" data-id="-">縮小</button><button data-a="zoom" data-id="+">放大</button><button data-a="upload" data-kind="平面圖">更換平面圖</button><span class="sub" style="align-self:center">${S.place?`請在圖上點「${esc(sp(S.place).name)}」的位置`:esc(f.name)}</span>${S.place?'<button data-a="placeOff">取消</button>':''}</div><div class="stage"><div class="sheet${S.place?' place':''}" id="sheet" style="width:${S.zoom}%"><img id="planImg" alt="平面圖"></div></div><p class="sub" style="margin-top:8px">圓圈內的數字是該空間的項目數。標記存在另一層，不會改到原圖。</p>${unmarked()}`},
+  mats:()=>{const l=live(S.d.materials);return`<div class="acts" style="margin-top:0"><button class="main" data-a="editMat">新增材料</button></div>`+S.cats.map(c=>{const x=l.filter(m=>m.cat===c);return x.length?`<div class="grp"><span>${c}</span><span class="sub">${x.length}</span></div>`+x.map(m=>`<button class="row" data-a="mat" data-id="${m.id}" aria-current="${S.mat===m.id}"><span class="code">${esc(m.code||'型號待確認')}</span><span>${esc(mname(m))}<br><span class="sub">${m.size?esc(m.size)+'・':''}用在 ${used(m.id).length} 處</span></span></button>`).join(''):''}).join('')},
+  todo:()=>{const l=live(S.d.positions).filter(p=>p.todo),g={};l.forEach(p=>{const m=p.todo.match(/問([^，；。、是]+)/),k=m?'問'+m[1]:/現場/.test(p.todo)?'現場查看':'其他';(g[k]=g[k]||[]).push(p)});
+    return`<h2>${l.length} 個項目有待確認的資料</h2><p class="sub">查到後，打開項目按「修改」填入，再清掉「待確認事項」。</p>`+Object.keys(g).sort((a,b)=>(a==='其他')-(b==='其他')||g[b].length-g[a].length).map(k=>`<div class="grp"><span>${esc(k)}</span><span class="sub">${g[k].length}</span></div>`+g[k].map(p=>`<button class="row" data-a="pos" data-id="${p.id}" aria-current="${S.pos===p.id}"><span><b>${esc(p.name)}</b><br><span class="sub">${esc(sp(p.space).name)}</span></span><span>${esc(p.todo)}</span></button>`).join('')).join('')},
+  admin:()=>{const a=S.admin;if(!a){loadAdmin();return'<p>讀取中</p>'}
+    return`<h2>管理</h2><h3>帳號</h3>${a.users.map(u=>`<div class="row"><span><b>${esc(u.name)}</b> ${esc(u.id)}</span><span>${u.off?'已停用':u.ready?'可登入':'尚未設定密碼'} ${u.id!==S.me.id?`<button class="link" data-a="invite" data-id="${esc(u.id)}" data-name="${esc(u.name)}">重發啟用碼</button>${u.off?'':` <button class="link" data-a="userOff" data-id="${esc(u.id)}">停用</button>`}`:''}</span></div>`).join('')}
+    <div class="acts"><button data-a="invite">新增管理員</button><button data-a="password">變更我的密碼</button></div>
+    <h3>空間</h3><div class="acts"><button data-a="editSpace">新增空間</button></div>${live(S.d.spaces).map(s=>`<button class="row" data-a="space" data-id="${s.id}" aria-current="${S.space===s.id}"><span>${esc(s.name)}</span><span class="sub">${esc(s.area)}${s.x?'':'・圖上沒有標記'}</span></button>`).join('')}
+    <h3>備份</h3><p class="sub">每天第一次修改前會自動備份一份。備份包含資料與標記，不含帳號密碼；照片原始檔另存在雲端硬碟。</p><div class="acts"><button data-a="backup">立即備份</button></div>
+    ${a.backups.map(b=>`<div class="row"><span>${esc(b.name.replace('.json',''))}</span><span><button class="link" data-a="restore" data-id="${b.id}" data-name="${esc(b.name.replace('.json',''))}">還原成這一份</button></span></div>`).join('')||'<p>還沒有備份</p>'}
+    <h3>最近異動</h3>${logList(a.logs)}`}
+};
+const logList=l=>`<ul class="log">${l.map(x=>`<li><span class="sub">${esc(x.at)}・${esc(x.by)}</span><br>${esc(x.act)} ${esc(x.table)} ${esc(x.id)} ${x.field?`${esc(x.field)}：${x.from?`<s>${esc(x.from)}</s> → `:''}${esc(x.to||'（清空）')}`:esc(x.to)}</li>`).join('')||'<li>沒有紀錄</li>'}</ul>`;
+async function loadAdmin(){try{const[users,backups,logs]=await Promise.all([api('users'),api('backups'),api('logs')]);S.admin={users,backups,logs:logs.slice(0,40)};if(S.tab==='admin')draw()}catch(e){if(e.code!=='AUTH')$('#list').innerHTML=`<p class="err">${esc(e.message)}</p><button data-a="tab" data-id="admin">重試</button>`}}
+function rows(){
+  const l=live(S.d.positions).filter(hit),g={};l.forEach(p=>(g[p.space]=g[p.space]||[]).push(p));
+  $('#rows').innerHTML=`<div class="acts" style="margin:0;justify-content:space-between;align-items:center"><span class="sub">找到 ${l.length} 筆</span><button data-a="editPos">新增位置</button></div>`+(l.length?S.d.spaces.filter(s=>g[s.id]).map(s=>`<div class="grp"><span>${esc(s.name)}</span><span class="sub">${esc(s.area)}</span></div>`+g[s.id].map(rowP).join('')).join(''):`<p style="margin-top:20px">找不到符合的項目。可以少打幾個字，或把空間與類別改回「全部」。</p>`);
+}
+const used=id=>live(S.d.positions).filter(p=>p.mat===id);
+// 一個據點可以有多張平面圖。沒有填圖面名稱的，都屬於「展間」
+const MAIN='展間',planOf=x=>x||MAIN,planFile=()=>live(S.d.files).filter(f=>f.kind==='平面圖'&&planOf(f.target)===S.plan).pop(),
+ planNames=()=>[...new Set([MAIN,...live(S.d.spaces).map(s=>planOf(s.plan)),...live(S.d.files).filter(f=>f.kind==='平面圖').map(f=>planOf(f.target))])],
+ unmarked=()=>(l=>l.length?`<h3>沒有標在圖上的空間</h3><div class="acts">${l.map(s=>`<button data-a="space" data-id="${s.id}">${esc(s.name)} ${live(S.d.positions).filter(p=>p.space===s.id).length}</button>`).join('')}</div>`:'')(live(S.d.spaces).filter(s=>planOf(s.plan)===S.plan&&(s.x===''||s.y===''||!planFile())));
+const showImg=async(id,original)=>{const k=id+(original?'o':'');if(!imgs.has(k)){const p=api('image',{id,original:!!original});imgs.set(k,p);p.catch(()=>imgs.delete(k))}return(await imgs.get(k)).url};
+async function showPlan(){
+  const f=planFile();if(!f)return;
+  $('#sheet').insertAdjacentHTML('beforeend',live(S.d.spaces).filter(s=>planOf(s.plan)===S.plan&&s.x!==''&&s.y!=='').map(s=>{const n=live(S.d.positions).filter(p=>p.space===s.id).length;return`<button class="pin${n?' has':''}" style="left:${+s.x}%;top:${+s.y}%" data-a="space" data-id="${s.id}" aria-pressed="${S.space===s.id}" aria-label="${esc(s.name)}，${n} 個項目" title="${esc(s.name)}">${n}</button>`}).join(''));
+  try{const u=await showImg(f.id),i=$('#planImg');if(i){i.src=u;await i.decode();if(i!==$('#planImg'))return;const g=$('.stage');if(g&&S.zoom>100){g.scrollLeft=(g.scrollWidth-g.clientWidth)*.35;g.scrollTop=(g.scrollHeight-g.clientHeight)*.4}}}catch(e){toast(e.message)}
+}
+const dd=(k,v,none)=>v||none?`<div><dt>${k}</dt><dd${v?'':' class="none"'}>${esc(v||none)}</dd></div>`:'';
+function pics(target){
+  const l=live(S.d.files).filter(f=>f.kind!=='平面圖'&&f.target===target);
+  return`<h3>照片與文件</h3>${l.length?`<div class="pics">${l.map(f=>`<figure>${f.mime==='application/pdf'?`<button data-a="pdf" data-id="${f.id}">開啟 PDF</button>`:`<img data-img="${f.id}" data-a="big" data-id="${f.id}" alt="${esc(f.caption||f.name)}" tabindex="0">`}<figcaption>${esc(f.caption||f.name)}<br><button class="link" data-a="fileOff" data-id="${f.id}">停用</button></figcaption></figure>`).join('')}</div>`:'<p class="sub">還沒有照片</p>'}<div class="acts"><button data-a="upload" data-kind="照片" data-target="${target}">加照片</button></div>`;
+}
+function side(){
+  const p=S.d.positions.find(x=>x.id===S.pos),m=S.mat&&mt(S.mat),s=S.space&&S.d.spaces.find(x=>x.id===S.space);
+  document.body.classList.toggle('detail',!!(p||m||s));
+  let h='<p class="sub">點選左邊的項目，這裡會顯示詳細資料。</p>';
+  if(p){const x=mt(p.mat);h=`<h2>${esc(p.name)}</h2><p class="sub">${esc(sp(p.space).name)}・${esc(p.cat)}</p>
+    ${x?`<p class="big">${esc(x.code||x.name)}</p><p>${esc(mname(x))} ${esc(x.size)}</p>`:'<p class="big">色號／型號待確認</p>'}<p>${chip(x?p.basis:level(p))}</p>
+    ${p.todo?`<div class="todo"><b>待確認</b><br>${esc(p.todo)}</div>`:''}
+    <dl>${dd('實際施工',p.actual,'待確認')}${dd('確認',p.actual&&[p.confirmBy,p.confirmDate].filter(Boolean).join('，'))}${dd('已進貨或施作',p.delivered,'沒有資料')}${dd('設計規格',p.design,'沒有資料')}${dd('CI 規範',p.ci,'沒有資料')}${dd('尺寸數量',p.qty)}${dd('批號',p.lot)}${dd('廠商',p.vendor)}${dd('來源',p.source)}${dd('備註',p.note)}</dl>
+    <div class="acts"><button class="main" data-a="editPos" data-id="${p.id}">修改</button><button data-a="history" data-id="${p.id}">異動紀錄</button></div><div id="hist"></div>${pics(p.id)}`}
+  else if(m){h=`<h2>${esc(mname(m)||m.code)}</h2><p class="big">${esc(m.code||'型號待確認')}</p><dl>${dd('類別',m.cat)}${dd('尺寸',m.size)}${dd('適用公司',m.scope)}${dd('備註',m.note)}</dl><div class="acts"><button class="main" data-a="editMat" data-id="${m.id}">修改</button></div><h3>用在這些位置</h3>${used(m.id).map(rowP).join('')||'<p class="sub">目前沒有位置使用</p>'}`}
+  else if(s){const l=live(S.d.positions).filter(x=>x.space===s.id);h=`<h2>${esc(s.name)}</h2><p class="sub">${esc([s.area,s.basis,s.note].filter(Boolean).join('・'))}</p>${l.map(rowP).join('')||'<p>這個空間還沒有單獨登記的材料。</p>'}${s.x?(w=>w.length?`<details><summary>跨空間的共用項目 ${w.length} 筆</summary>${w.map(rowP).join('')}</details>`:'')(live(S.d.positions).filter(x=>sp(x.space).area==='整體')):''}<div class="acts"><button data-a="editPos" data-space="${s.id}">新增位置</button><button data-a="editSpace" data-id="${s.id}">修改空間</button>${live(S.d.files).some(f=>f.kind==='平面圖')?`<button data-a="place" data-id="${s.id}">${s.x?'移動':'加上'}圖上標記</button>`:''}</div>${pics(s.id)}`}
+  $('#side').innerHTML='<button id="backBtn" data-a="back">返回清單</button>'+h;
+  document.querySelectorAll('#side img[data-img]').forEach(async i=>{try{i.src=await showImg(i.dataset.img)}catch(e){i.alt='照片讀取失敗'}});
+}
+
+// ── 表單 ──
+function form(title,body,ok,save){
+  $('#form').innerHTML=`<h2>${esc(title)}</h2>${body}<p class="err" role="alert"></p><div class="acts"><button class="main">${esc(ok)}</button><button type="button" data-a="closeDlg">取消</button></div>`;
+  $('#form').onsubmit=async e=>{e.preventDefault();const b=$('#form button.main'),f=Object.fromEntries(new FormData(e.target));b.disabled=true;$('#form .err').textContent='';
+    try{const done=await save(f);if(done!==false)$('#dlg').close()}catch(x){const er=$('#form .err');if(er){er.textContent=x.message;er.scrollIntoView({block:'nearest'})}}finally{b.disabled=false}};
+  if(!$('#dlg').open)$('#dlg').showModal();
+}
+const inp=(n,l,v,hint)=>`<label>${l}${hint?` <small>${hint}</small>`:''}<input name="${n}" value="${esc(v)}" maxlength="1000"></label>`,
+ area=(n,l,v,hint)=>`<label>${l}${hint?` <small>${hint}</small>`:''}<textarea name="${n}" maxlength="1000">${esc(v)}</textarea></label>`,
+ sel=(n,l,o)=>`<label>${l}<select name="${n}">${o}</select></label>`;
+const put=(k,r)=>{const i=S.d[k].findIndex(x=>x.id===r.id);i<0?S.d[k].push(r):S.d[k][i]=r;S.admin=null};
+const fix=async(fn,k,f,old)=>{try{const r=await api(fn,Object.assign(f,{site:S.d.site.id},old?{id:old.id,rev:old.updatedAt}:{}));put(k,r);return r}catch(e){if(e.code==='STALE'){const y=[S.pos,S.space,S.mat];await loadSite(S.d.site.id);[S.pos,S.space,S.mat]=y;draw();$('#dlg').close();toast(e.message)}throw e}};
+const matOpts=v=>opt(live(S.d.materials).map(m=>[m.id,`${m.cat}｜${mfull(m)}`]),v,'尚未確認');
+
+async function shrink(file){ // 另存較小的顯示檔，原始檔不變
+  if(!file.type.startsWith('image/'))return'';
+  const u=URL.createObjectURL(file);
+  try{const i=new Image();i.src=u;await i.decode();const max=2000,k=Math.min(1,max/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=i.naturalWidth*k;c.height=i.naturalHeight*k;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82).split(',')[1]}
+  catch(e){throw new Error('這張圖片無法讀取，請換成 JPG 或 PNG')}finally{URL.revokeObjectURL(u)}
+}
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result.split(',')[1]||'');r.onerror=()=>no(new Error('檔案讀取失敗'));r.readAsDataURL(f)});
+
+const ACT={
+  toActivate:()=>gate('activate'),toLogin:()=>gate('login'),
+  logout:async()=>{try{await api('logout')}catch(e){}setToken('');S.d=null;S.admin=null;imgs.clear();$('#list').innerHTML=$('#side').innerHTML='';gate('login')},
+  tab:d=>{S.tab=d.id;S.pos=S.mat=S.space=S.place='';draw();scrollTo(0,0)},
+  back:()=>{S.pos=S.mat=S.space='';draw();scrollTo(0,S.y||0)},
+  pos:d=>{if(!document.body.classList.contains('detail'))S.y=scrollY;S.pos=d.id;S.mat='';mark();side();up()},
+  mat:d=>{S.y=scrollY;S.mat=d.id;S.pos=S.space='';mark();side();up()},
+  space:d=>{S.y=scrollY;S.space=d.id;S.pos=S.mat='';mark();side();up()},
+  zoom:d=>{const g=$('.stage'),r=(g.scrollLeft+g.clientWidth/2)/g.scrollWidth,t=(g.scrollTop+g.clientHeight/2)/g.scrollHeight;S.zoom=Math.max(100,Math.min(400,S.zoom+(d.id==='+'?50:-50)));$('#sheet').style.width=S.zoom+'%';g.scrollLeft=r*g.scrollWidth-g.clientWidth/2;g.scrollTop=t*g.scrollHeight-g.clientHeight/2},
+  plan:d=>{S.plan=d.id;S.space=S.pos=S.mat='';draw()},
+  place:d=>{const s=sp(d.id);if(s.x||s.plan)S.plan=planOf(s.plan);S.place=d.id;S.tab='plan';S.space=S.pos='';draw()},placeOff:()=>{S.place='';draw()},
+  closeDlg:()=>$('#dlg').close(),closeView:()=>$('#view').close(),
+  big:async d=>{$('#viewIn').innerHTML='<p>讀取中</p>';$('#view').showModal();try{$('#viewIn').innerHTML=`<img src="${await showImg(d.id)}" alt="">`}catch(e){$('#viewIn').textContent=e.message}},
+  pdf:async d=>{const w=window.open('','_blank');try{const u=await showImg(d.id,true),b=await(await fetch(u)).blob(),l=URL.createObjectURL(b);if(w)w.location=l;else toast('瀏覽器擋住了新視窗，請允許後再試')}catch(e){if(w)w.close();toast(e.message)}},
+  history:async d=>{try{$('#hist').innerHTML='<h3>異動紀錄</h3>'+logList(await api('logs',{id:d.id}))}catch(e){toast(e.message)}},
+  editPos:d=>{const p=S.d.positions.find(x=>x.id===d.id),v=p||{space:d.space||S.fs,cat:S.fc};
+    form(p?'修改：'+p.name:'新增位置',`<div class="two">${inp('name','位置',v.name,'例如 展示區地磚')}${sel('cat','類別',opt(S.cats,v.cat,'請選擇'))}</div>${sel('space','空間',opt(live(S.d.spaces).map(s=>[s.id,s.name]),v.space,'請選擇'))}
+    <div class="two">${sel('mat','材料與色號',matOpts(v.mat))}${sel('basis','材料依據',opt(S.basis,v.basis,'請選擇'))}</div><p class="sub">材料庫沒有的，請先到「材料庫」新增。</p>
+    ${area('actual','實際施工',v.actual,'現場看過或廠商確認後才填')}${area('delivered','已進貨或施作',v.delivered)}${area('design','設計規格',v.design)}${area('ci','CI 規範',v.ci)}
+    <div class="two">${inp('qty','尺寸數量',v.qty)}${inp('lot','批號',v.lot)}${inp('vendor','廠商',v.vendor)}${inp('source','來源',v.source,'填實際施工時必填')}</div>${area('todo','待確認事項',v.todo,'都確認後請清空')}${area('note','備註',v.note)}
+    ${p?'<label style="font-weight:400"><input type="checkbox" name="off" value="是" style="width:auto;min-height:0;margin:0 8px 0 0">停用這筆（資料會保留，不會刪除）</label>':''}`,'儲存',
+    async f=>{const r=await fix('savePosition','positions',f,p);S.pos=r.off?'':r.id;S.mat='';draw();toast(r.off?'已停用':'已儲存')})},
+  editMat:d=>{const m=mt(d.id),v=m||{scope:'共用'};
+    form(m?'修改材料':'新增材料',`${sel('cat','類別',opt(S.cats,v.cat,'請選擇'))}<div class="two">${inp('brand','品牌',v.brand,'不知道請留空')}${inp('name','品名',v.name)}${inp('code','型號或色號',v.code)}${inp('size','尺寸',v.size)}</div>${sel('scope','適用公司',opt(['共用',...new Set(S.sites.map(s=>s.company))],v.scope))}${area('note','備註',v.note)}${m?`<p class="sub">這個材料用在 ${used(m.id).length} 個位置，修改後全部一起更新。若只有一處換材料，請新增材料，再到該位置改選。</p>${used(m.id).length?'':'<label style="font-weight:400"><input type="checkbox" name="off" value="是" style="width:auto;min-height:0;margin:0 8px 0 0">停用這個材料（資料會保留，不會刪除）</label>'}`:''}`,'儲存',
+    async f=>{const r=await fix('saveMaterial','materials',f,m);S.mat=r.off?'':r.id;S.pos=S.space='';draw();toast(r.off?'已停用':'已儲存')})},
+  editSpace:d=>{const s=S.d.spaces.find(x=>x.id===d.id),v=s||{};
+    form(s?'修改空間':'新增空間',`${inp('name','空間名稱',v.name)}${inp('area','區域',v.area,'例如 展間、後方、服務廠')}${inp('basis','依據',v.basis)}${area('note','備註',v.note)}`,'儲存',async f=>{const r=await fix('saveSpace','spaces',f,s);S.space=r.id;S.pos=S.mat='';draw();toast('已儲存')})},
+  upload:d=>form(d.kind==='平面圖'?'上傳平面圖':'加照片或文件',`${d.kind==='平面圖'?'':sel('kind','類型',opt(['照片','文件'],'照片'))}${d.kind==='平面圖'?(d.fresh?inp('plan','圖面名稱','','例如 二樓、倉庫'):`<p>圖面：<b>${esc(S.plan)}</b></p>`):''}<label>檔案 <small>${d.kind==='平面圖'?'JPG、PNG，15 MB 以內':'JPG、PNG、PDF，15 MB 以內'}</small><input type="file" name="file" accept="image/jpeg,image/png,image/webp${d.kind==='平面圖'?'':',application/pdf'}"></label>${inp('caption','說明','','可不填')}${d.kind==='平面圖'&&!d.fresh&&planFile()?'<p class="sub">舊的平面圖會保留。標記用相對位置記錄，新圖的範圍不同時，需要重新移動標記。</p>':''}`,'上傳',
+    async f=>{const x=f.file,pn=d.kind==='平面圖'?(d.fresh?f.plan.trim():S.plan):'';if(d.fresh&&!pn)throw new Error('請填寫圖面名稱');if(d.fresh&&planNames().includes(pn))throw new Error('已經有「'+pn+'」，請切換到那一張再上傳');if(!x||!x.size)throw new Error('請選擇檔案');if(x.size>15*1048576)throw new Error('檔案超過 15 MB');
+      const disp=await shrink(x),r=await api('upload',{site:S.d.site.id,kind:d.kind==='平面圖'?'平面圖':f.kind,target:pn||d.target||'',name:x.name,caption:f.caption,mime:x.type,orig:await b64(x),disp});put('files',r);if(pn)S.plan=planOf(r.target);draw();toast('已上傳')}),
+  fileOff:d=>{const x=S.d.files.find(f=>f.id===d.id);form('停用這個檔案？',`<p>${esc(x.caption||x.name)}</p><p class="sub">畫面上不再顯示，原始檔仍保留在雲端硬碟。</p>`,'停用',async()=>{await api('fileOff',{id:x.id,rev:x.updatedAt});x.off='是';S.admin=null;draw();toast('已停用')})},
+  invite:d=>form(d.id?'重發啟用碼':'新增管理員',`${d.id?`<p>${esc(d.name)} ${esc(d.id)}</p><p class="sub">對方用新的啟用碼設定密碼後，舊密碼就會失效。</p>`:inp('id','員編','')+inp('name','姓名','')}`,'產生啟用碼',async f=>{const r=await api('invite',d.id?{id:d.id,name:d.name,reset:true}:f);S.admin=null;draw();
+      $('#form').innerHTML=`<h2>啟用碼</h2><p class="big">${esc(r.code)}</p><p>請交給 ${esc(r.id)} 本人。對方在登入頁按「第一次使用，或忘記密碼」，自行設定密碼。7 天內有效，只能用一次。</p><p class="sub">關閉後不會再顯示。</p><div class="acts"><button type="button" class="main" data-a="closeDlg">關閉</button></div>`;return false}),
+  userOff:d=>form('停用這個帳號？',`<p>${esc(d.id)} 會立即無法登入，過去的紀錄仍保留。</p>`,'停用',async()=>{await api('userOff',{id:d.id});S.admin=null;draw();toast('已停用')}),
+  password:()=>form('變更我的密碼',`<label>目前密碼<input name="old" type="password" autocomplete="current-password"></label><label>新密碼 <small>至少 8 個字，不能包含員編</small><input name="pw" type="password" autocomplete="new-password"></label><label>再輸入一次<input name="pw2" type="password" autocomplete="new-password"></label>`,'變更密碼',async f=>{if(f.pw!==f.pw2)throw new Error('兩次輸入的密碼不同');const r=await api('password',{old:f.old,pw:f.pw});setToken(r.token);toast('密碼已變更')}),
+  backup:async()=>{try{await api('backup');S.admin=null;draw();toast('備份完成')}catch(e){toast(e.message)}},
+  restore:d=>form('還原成這一份備份？',`<p>${esc(d.name)}</p><p>目前的空間、材料、裝修位置、標記與照片清單會換成當時的內容，照片檔案本身不會刪除。還原前會先自動備份現在的資料，之後可以再還原回來。</p>`,'還原',async()=>{await api('restore',{id:d.id});S.admin=null;await loadSite(S.d.site.id);toast('已還原')})
+};
+const up=()=>{if(matchMedia('(max-width:960px)').matches)scrollTo(0,0);else $('#side').scrollTop=0};
+const mark=()=>{document.querySelectorAll('#list .row[data-id]').forEach(b=>b.setAttribute('aria-current',String([S.pos,S.mat,S.space].includes(b.dataset.id))));document.querySelectorAll('.pin').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===S.space)))};
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(b){const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset)}return}
+  const sh=e.target.closest('#sheet');
+  if(sh&&S.place){const r=sh.getBoundingClientRect(),s=S.d.spaces.find(x=>x.id===S.place);try{await fix('saveSpace','spaces',{plan:S.plan,x:((e.clientX-r.left)/r.width*100).toFixed(2),y:((e.clientY-r.top)/r.height*100).toFixed(2)},s);S.space=s.id;S.place='';draw();toast('標記已更新')}catch(x){toast(x.message)}}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('img[data-a]'))e.target.click()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;rows()}});
+document.addEventListener('change',e=>{const i=e.target.id;if(i==='fs'||i==='fc'){S[i]=e.target.value;rows()}if(i==='siteSel')loadSite(e.target.value).catch(x=>toast(x.message))});
+(async()=>{
+  try{const s=await api('state');if(!s.installed){$('#gate').hidden=false;$('#gate').innerHTML='<h2>系統尚未安裝</h2><p>請先在 Apps Script 編輯器執行 install。</p>';return}
+    token=keep.get();if(token){try{await start();return}catch(e){if(e.code==='AUTH')return}}gate('login')}
+  catch(e){$('#gate').hidden=false;$('#gate').innerHTML=`<h2>無法開啟</h2><p>${esc(e.message)}</p><p>請重新整理頁面。</p>`}
+  finally{spin(0)}
+})();
+</script></body></html>
